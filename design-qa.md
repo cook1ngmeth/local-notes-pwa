@@ -21,7 +21,7 @@ The heading/card/create-action region was readable at native mobile density, so 
 - Fonts and typography: Roboto is bundled locally in weights 400 and 500. Hierarchy, wrapping, truncation, and line height remain readable at both breakpoints.
 - Spacing and layout rhythm: 20px mobile page margins, a 10px two-column grid gap, and 12px card radius follow the simplified brief. No unintended overflow was observed.
 - Colors and visual tokens: dark mode uses a #050505 canvas, #1a1a1a cards, near-white type, and neutral grays; no gradient, accent color, or shadow.
-- Image quality and asset fidelity: the notes UI contains no photographic or decorative assets. Phosphor provides the three UI icons. PWA icons include vector, 192px, and 512px variants.
+- Image quality and asset fidelity: the notes UI contains no photographic or decorative assets. Phosphor provides the three UI icons. The installed PWA uses an original generated white feather-and-open-book mark on black, supplied at 180px, 192px, 512px, and 1024px.
 - Copy and content: concise local-storage language accurately describes the behavior; no login, categories, navigation, or cloud-sync claims appear.
 
 ## Interaction and browser checks

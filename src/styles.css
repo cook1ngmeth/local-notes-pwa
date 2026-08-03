@@ -36,15 +36,6 @@ textarea:focus-visible {
   margin-bottom: 64px;
 }
 
-.eyebrow {
-  margin: 0 0 12px;
-  color: #919191;
-  font-size: 12px;
-  font-weight: 500;
-  letter-spacing: .12em;
-  text-transform: uppercase;
-}
-
 h1 {
   margin: 0;
   font-size: clamp(52px, 7vw, 88px);
@@ -264,7 +255,6 @@ h1 span { color: #737373; }
 @media (max-width: 520px) {
   .notes-view { padding-top: 40px; padding-bottom: 104px; }
   .page-header { align-items: flex-start; margin-bottom: 36px; }
-  .eyebrow { margin-bottom: 10px; }
   h1 { font-size: 58px; }
   .local-label { width: 20px; overflow: hidden; white-space: nowrap; }
   .notes-grid { gap: 10px; }
