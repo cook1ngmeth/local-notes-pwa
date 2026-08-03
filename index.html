@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#050505" />
+    <meta name="description" content="A private, local-only place for your notes." />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="icon" href="/icons/icon.svg" type="image/svg+xml" />
+    <title>Notes</title>
+  </head>
+  <body>
+    <main class="app" id="app">
+      <section class="notes-view" id="notes-view" aria-labelledby="page-title">
+        <header class="page-header">
+          <div>
+            <p class="eyebrow">Private workspace</p>
+            <h1 id="page-title">Notes<span>.</span></h1>
+          </div>
+          <p class="local-label"><i class="ph ph-device-mobile" aria-hidden="true"></i> Saved on this device</p>
+        </header>
+
+        <div class="notes-grid" id="notes-grid" aria-live="polite"></div>
+
+        <div class="empty-state" id="empty-state" hidden>
+          <p>Your notes will live here.</p>
+        </div>
+
+        <button class="create-button" id="create-note" type="button">
+          <i class="ph ph-plus" aria-hidden="true"></i>
+          <span>Create note</span>
+        </button>
+      </section>
+
+      <section class="editor-view" id="editor-view" aria-label="Note editor" hidden>
+        <header class="editor-header">
+          <button class="plain-button back-button" id="back-button" type="button" aria-label="All notes">
+            <i class="ph ph-arrow-left" aria-hidden="true"></i>
+            <span>All notes</span>
+          </button>
+          <div class="editor-actions">
+            <span class="save-status" id="save-status" role="status" aria-live="polite">Saved locally</span>
+            <button class="plain-button delete-button" id="delete-note" type="button">Delete</button>
+          </div>
+        </header>
+
+        <div class="editor-fields">
+          <input id="note-title" class="note-title" type="text" placeholder="Untitled" aria-label="Note title" autocomplete="off" />
+          <textarea id="note-body" class="note-body" placeholder="Start writing…" aria-label="Note text"></textarea>
+          <footer class="note-meta">
+            <time id="updated-at"></time>
+            <span id="word-count">0 words</span>
+          </footer>
+        </div>
+      </section>
+    </main>
+
+    <dialog class="confirm-dialog" id="confirm-dialog">
+      <form method="dialog">
+        <h2>Delete this note?</h2>
+        <p>This can’t be undone.</p>
+        <div class="dialog-actions">
+          <button class="plain-button" value="cancel">Cancel</button>
+          <button class="dialog-delete" value="confirm">Delete</button>
+        </div>
+      </form>
+    </dialog>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
