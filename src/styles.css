@@ -79,7 +79,7 @@ h1 span { color: #737373; }
   flex-direction: column;
   padding: 28px;
   border: 1px solid #383838;
-  border-radius: 2px;
+  border-radius: 12px;
   background: #1a1a1a;
   text-align: left;
   cursor: pointer;

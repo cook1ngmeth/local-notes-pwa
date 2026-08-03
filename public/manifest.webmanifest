@@ -1,6 +1,6 @@
 {
-  "name": "Notes — Local & Private",
-  "short_name": "Notes",
+  "name": "local-notes",
+  "short_name": "local-notes",
   "description": "A private, local-only place for your notes.",
   "start_url": "/",
   "scope": "/",

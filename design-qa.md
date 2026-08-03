@@ -6,11 +6,11 @@
 - Viewports: mobile 390 × 844 CSS px at device scale 1; desktop 1280 × 900 CSS px at device scale 1
 - Pixel dimensions: source references 576 × 1280 and 1280 × 961; implementation 390 × 844 and 1280 × 900
 - Density normalization: the primary mobile reference was proportionally reduced to 390 × 867 beside the 390 × 844 implementation; device chrome and intentionally omitted navigation were excluded from fidelity findings.
-- State: populated notes home screen, light theme
+- State: populated notes home screen, dark theme
 
 ## Full-view comparison evidence
 
-The implementation carries over the reference's oversized Notes heading, dark canvas, two-column mobile card rhythm, readable title/body/date hierarchy, and floating create action. It deliberately removes folders, filters, tabs, navigation, and color accents per the simplified product brief. Thin neutral borders, two-pixel radius, and bundled Roboto typography make the source direction more minimal.
+The implementation carries over the reference's oversized local-notes heading, dark canvas, two-column mobile card rhythm, readable title/body/date hierarchy, and floating create action. It deliberately removes folders, filters, tabs, navigation, and color accents per the simplified product brief. Thin neutral borders, a smooth 12-pixel card radius, and bundled Roboto typography make the source direction more minimal.
 
 ## Focused-region evidence
 
@@ -19,7 +19,7 @@ The heading/card/create-action region was readable at native mobile density, so 
 ## Required fidelity surfaces
 
 - Fonts and typography: Roboto is bundled locally in weights 400 and 500. Hierarchy, wrapping, truncation, and line height remain readable at both breakpoints.
-- Spacing and layout rhythm: 20px mobile page margins, a 10px two-column grid gap, and 2px card radius follow the simplified brief. No unintended overflow was observed.
+- Spacing and layout rhythm: 20px mobile page margins, a 10px two-column grid gap, and 12px card radius follow the simplified brief. No unintended overflow was observed.
 - Colors and visual tokens: dark mode uses a #050505 canvas, #1a1a1a cards, near-white type, and neutral grays; no gradient, accent color, or shadow.
 - Image quality and asset fidelity: the notes UI contains no photographic or decorative assets. Phosphor provides the three UI icons. PWA icons include vector, 192px, and 512px variants.
 - Copy and content: concise local-storage language accurately describes the behavior; no login, categories, navigation, or cloud-sync claims appear.
