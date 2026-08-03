@@ -4,6 +4,9 @@ import '@phosphor-icons/web/regular';
 import './styles.css';
 
 const STORAGE_KEY = 'local-notes-v1';
+const DB_NAME = 'local-notes-db';
+const DB_VERSION = 1;
+const NOTE_STORE = 'notes';
 
 const elements = {
   notesView: document.querySelector('#notes-view'),
@@ -21,22 +24,80 @@ const elements = {
   confirmDialog: document.querySelector('#confirm-dialog'),
 };
 
-let notes = loadNotes();
+let notes = [];
 let activeId = null;
 let saveTimer;
+let database = null;
 
-if (!notes.length && !localStorage.getItem(`${STORAGE_KEY}-initialized`)) {
-  notes = [createNote('A quiet place to think', 'Everything you write stays in this browser. Your notes save automatically and remain available offline.')];
-  persist();
-  localStorage.setItem(`${STORAGE_KEY}-initialized`, 'true');
+function openDatabase() {
+  return new Promise((resolve, reject) => {
+    if (!('indexedDB' in window)) {
+      reject(new Error('IndexedDB is unavailable'));
+      return;
+    }
+
+    const request = window.indexedDB.open(DB_NAME, DB_VERSION);
+    request.onupgradeneeded = () => {
+      if (!request.result.objectStoreNames.contains(NOTE_STORE)) {
+        request.result.createObjectStore(NOTE_STORE, { keyPath: 'id' });
+      }
+    };
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error || new Error('Unable to open note storage'));
+  });
 }
 
-function loadNotes() {
+function readAllFromDatabase() {
+  return new Promise((resolve, reject) => {
+    const request = database.transaction(NOTE_STORE, 'readonly').objectStore(NOTE_STORE).getAll();
+    request.onsuccess = () => resolve(request.result || []);
+    request.onerror = () => reject(request.error || new Error('Unable to read note storage'));
+  });
+}
+
+function writeNoteToDatabase(note) {
+  return new Promise((resolve, reject) => {
+    const transaction = database.transaction(NOTE_STORE, 'readwrite');
+    transaction.objectStore(NOTE_STORE).put(note);
+    transaction.oncomplete = resolve;
+    transaction.onerror = () => reject(transaction.error || new Error('Unable to save note'));
+  });
+}
+
+function deleteNoteFromDatabase(id) {
+  return new Promise((resolve, reject) => {
+    const transaction = database.transaction(NOTE_STORE, 'readwrite');
+    transaction.objectStore(NOTE_STORE).delete(id);
+    transaction.oncomplete = resolve;
+    transaction.onerror = () => reject(transaction.error || new Error('Unable to delete note'));
+  });
+}
+
+function readLegacyNotes() {
   try {
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
     return Array.isArray(saved) ? saved : [];
   } catch {
     return [];
+  }
+}
+
+async function loadNotes() {
+  const legacyNotes = readLegacyNotes();
+
+  try {
+    database = await openDatabase();
+    const savedNotes = await readAllFromDatabase();
+    if (savedNotes.length) return savedNotes;
+
+    if (legacyNotes.length) {
+      await Promise.all(legacyNotes.map((note) => writeNoteToDatabase(note)));
+      localStorage.removeItem(STORAGE_KEY);
+    }
+    return legacyNotes;
+  } catch {
+    database = null;
+    return legacyNotes;
   }
 }
 
@@ -48,8 +109,37 @@ function createNote(title = '', body = '') {
   return { id, title, body, createdAt: now, updatedAt: now };
 }
 
-function persist() {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(notes));
+async function saveNote(note) {
+  if (database) {
+    try {
+      await writeNoteToDatabase(note);
+      return;
+    } catch {
+      database = null;
+    }
+  }
+
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(notes));
+  } catch {
+    elements.saveStatus.textContent = 'Storage full';
+  }
+}
+
+async function removeNote(id) {
+  if (database) {
+    try {
+      await deleteNoteFromDatabase(id);
+      return;
+    } catch {
+      database = null;
+    }
+  }
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(notes));
+  } catch {
+    elements.saveStatus.textContent = 'Storage full';
+  }
 }
 
 function activeNote() {
@@ -139,7 +229,7 @@ function showNotes() {
 function addNote() {
   const note = createNote();
   notes.push(note);
-  persist();
+  saveNote(note);
   openNote(note.id);
 }
 
@@ -149,13 +239,27 @@ function queueSave() {
   note.title = elements.title.value;
   note.body = elements.body.value;
   note.updatedAt = Date.now();
-  elements.saveStatus.textContent = 'Saving…';
+  elements.saveStatus.textContent = 'Saving...';
   updateMeta(note);
   clearTimeout(saveTimer);
-  saveTimer = window.setTimeout(() => {
-    persist();
+  saveTimer = window.setTimeout(async () => {
+    await saveNote(note);
     elements.saveStatus.textContent = 'Saved locally';
   }, 250);
+}
+
+function replaceDashBreaks() {
+  const before = elements.body.value;
+  if (!before.includes('---')) return;
+
+  const start = elements.body.selectionStart ?? before.length;
+  const end = elements.body.selectionEnd ?? start;
+  const after = before.replace(/---/g, '\n');
+  const normalizedStart = before.slice(0, start).replace(/---/g, '\n').length;
+  const normalizedEnd = before.slice(0, end).replace(/---/g, '\n').length;
+
+  elements.body.value = after;
+  elements.body.setSelectionRange(normalizedStart, normalizedEnd);
 }
 
 function flushSave() {
@@ -164,7 +268,7 @@ function flushSave() {
   if (!note) return;
   note.title = elements.title.value;
   note.body = elements.body.value;
-  persist();
+  saveNote(note);
   elements.saveStatus.textContent = 'Saved locally';
 }
 
@@ -186,7 +290,7 @@ async function deleteNote() {
 
   if (!confirmed) return;
   notes = notes.filter((item) => item.id !== activeId);
-  persist();
+  await removeNote(note.id);
   showNotes();
 }
 
@@ -194,7 +298,10 @@ elements.createButton.addEventListener('click', addNote);
 elements.backButton.addEventListener('click', showNotes);
 elements.deleteButton.addEventListener('click', deleteNote);
 elements.title.addEventListener('input', queueSave);
-elements.body.addEventListener('input', queueSave);
+elements.body.addEventListener('input', () => {
+  replaceDashBreaks();
+  queueSave();
+});
 
 document.addEventListener('keydown', (event) => {
   if (event.key === 'Escape' && activeId) showNotes();
@@ -202,7 +309,18 @@ document.addEventListener('keydown', (event) => {
 
 window.addEventListener('beforeunload', flushSave);
 
-renderNotes();
+async function init() {
+  notes = await loadNotes();
+  if (!notes.length && !localStorage.getItem(`${STORAGE_KEY}-initialized`)) {
+    const welcomeNote = createNote('A quiet place to think', 'Everything you write stays in this browser. Your notes save automatically and remain available offline.');
+    notes = [welcomeNote];
+    await saveNote(welcomeNote);
+    localStorage.setItem(`${STORAGE_KEY}-initialized`, 'true');
+  }
+  renderNotes();
+}
+
+init();
 
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js'));
