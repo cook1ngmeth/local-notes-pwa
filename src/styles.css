@@ -87,8 +87,9 @@ h1 span { color: #737373; }
   overflow: hidden;
   margin-bottom: 22px;
   font-size: 24px;
-  font-weight: 500;
-  letter-spacing: -.025em;
+  font-family: 'Roboto', 'Arial Rounded MT Bold', Arial, sans-serif;
+  font-weight: 700;
+  letter-spacing: -.02em;
   line-height: 1.15;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
@@ -98,7 +99,7 @@ h1 span { color: #737373; }
   display: -webkit-box;
   overflow: hidden;
   color: #a5a5a5;
-  font-size: 18px;
+  font-size: 19px;
   line-height: 1.6;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 4;
@@ -194,9 +195,10 @@ h1 span { color: #737373; }
   outline: 0;
   color: #f4f4f4;
   background: transparent;
-  font-size: clamp(36px, 5vw, 56px);
-  font-weight: 500;
-  letter-spacing: -.045em;
+  font-family: 'Roboto', 'Arial Rounded MT Bold', Arial, sans-serif;
+  font-size: clamp(38px, 5vw, 58px);
+  font-weight: 700;
+  letter-spacing: -.03em;
 }
 
 .note-title::placeholder,
@@ -216,7 +218,7 @@ h1 span { color: #737373; }
   outline: 0;
   color: #e5e5e5;
   background: transparent;
-  font-size: 19px;
+  font-size: 20px;
   line-height: 1.75;
 }
 
@@ -263,7 +265,7 @@ h1 span { color: #737373; }
   .notes-grid { gap: 10px; }
   .note-card { min-height: 210px; padding: 18px 17px; }
   .card-title { margin-bottom: 15px; font-size: 20px; }
-  .card-preview { font-size: 16px; line-height: 1.55; -webkit-line-clamp: 5; }
+  .card-preview { font-size: 17px; line-height: 1.55; -webkit-line-clamp: 5; }
   .card-date { padding-top: 20px; }
   .create-button { right: 20px; bottom: 20px; width: 54px; height: 54px; padding: 0; border-radius: 50%; }
   .create-button span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; }
@@ -272,8 +274,8 @@ h1 span { color: #737373; }
   .back-button span { display: none; }
   .editor-actions { gap: 16px; }
   .editor-fields { min-height: calc(100dvh - 64px); padding-top: 42px; }
-  .note-title { padding-bottom: 18px; font-size: 36px; }
-  .note-body { padding-top: 24px; font-size: 17px; }
+  .note-title { padding-bottom: 18px; font-size: 38px; }
+  .note-body { padding-top: 24px; font-size: 18px; }
   .note-meta { font-size: 11px; }
 }
 

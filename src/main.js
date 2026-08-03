@@ -1,5 +1,6 @@
 import '@fontsource/roboto/400.css';
 import '@fontsource/roboto/500.css';
+import '@fontsource/roboto/700.css';
 import '@phosphor-icons/web/regular';
 import './styles.css';
 
@@ -27,6 +28,7 @@ const elements = {
 let notes = [];
 let activeId = null;
 let saveTimer;
+let readingPositionTimer;
 let database = null;
 
 function openDatabase() {
@@ -106,7 +108,7 @@ function createNote(title = '', body = '') {
   const id = typeof crypto.randomUUID === 'function'
     ? crypto.randomUUID()
     : `${now.toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
-  return { id, title, body, createdAt: now, updatedAt: now };
+  return { id, title, body, readingPosition: 0, createdAt: now, updatedAt: now };
 }
 
 async function saveNote(note) {
@@ -214,6 +216,9 @@ function openNote(id) {
   updateMeta(note);
   history.replaceState({ noteId: id }, '', `#note/${id}`);
   window.scrollTo(0, 0);
+  window.requestAnimationFrame(() => {
+    elements.body.scrollTop = note.readingPosition || 0;
+  });
   elements.title.focus();
 }
 
@@ -264,12 +269,22 @@ function replaceDashBreaks() {
 
 function flushSave() {
   clearTimeout(saveTimer);
+  clearTimeout(readingPositionTimer);
   const note = activeNote();
   if (!note) return;
   note.title = elements.title.value;
   note.body = elements.body.value;
+  note.readingPosition = elements.body.scrollTop;
   saveNote(note);
   elements.saveStatus.textContent = 'Saved locally';
+}
+
+function queueReadingPositionSave() {
+  const note = activeNote();
+  if (!note) return;
+  note.readingPosition = elements.body.scrollTop;
+  clearTimeout(readingPositionTimer);
+  readingPositionTimer = window.setTimeout(() => saveNote(note), 150);
 }
 
 async function deleteNote() {
@@ -302,6 +317,7 @@ elements.body.addEventListener('input', () => {
   replaceDashBreaks();
   queueSave();
 });
+elements.body.addEventListener('scroll', queueReadingPositionSave, { passive: true });
 
 document.addEventListener('keydown', (event) => {
   if (event.key === 'Escape' && activeId) showNotes();
